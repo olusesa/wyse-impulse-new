@@ -1,0 +1,143 @@
+{%- style -%}
+  .demo-testimonials {
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+    background: {{ section.settings.background_color }};
+  }
+  .demo-testimonials-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+  }
+  @media screen and (max-width: 749px) {
+    .demo-testimonials-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .demo-testimonial-card {
+    text-align: center;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .demo-testimonial-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1rem;
+    border: 3px solid #e8521a;
+  }
+  .demo-testimonial-stars {
+    color: #e8521a;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .demo-testimonial-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #333;
+    font-style: italic;
+    margin-bottom: 1rem;
+  }
+  .demo-testimonial-author {
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+  .demo-testimonial-role {
+    font-size: 0.875rem;
+    color: #666;
+  }
+{%- endstyle -%}
+
+<div class="demo-testimonials">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="title text-center" style="margin-bottom: 2rem;">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    <div class="demo-testimonials-grid">
+      {%- assign testimonials = "Sarah M.|New York|USA|Absolutely love the quality! Fast shipping too.|5|Jennifer L.|Los Angeles|This is my go-to store. The products are exactly as described.|5|Mike T.|Chicago|Great customer service and amazing products. Highly recommend!|4|Maria K.|Miami|Best shopping experience I've ever had online.|5" | split: "|" -%}
+
+      <div class="demo-testimonial-card">
+        <img class="demo-testimonial-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face" alt="Sarah M." width="80" height="80">
+        <div class="demo-testimonial-stars">★★★★★</div>
+        <p class="demo-testimonial-text">"Absolutely love the quality! Fast shipping too. Will definitely be ordering again."</p>
+        <p class="demo-testimonial-author">Sarah M.</p>
+        <p class="demo-testimonial-role">New York, USA</p>
+      </div>
+
+      <div class="demo-testimonial-card">
+        <img class="demo-testimonial-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face" alt="Jennifer L." width="80" height="80">
+        <div class="demo-testimonial-stars">★★★★★</div>
+        <p class="demo-testimonial-text">"This is my go-to store. The products are exactly as described. Great quality!"</p>
+        <p class="demo-testimonial-author">Jennifer L.</p>
+        <p class="demo-testimonial-role">Los Angeles, USA</p>
+      </div>
+
+      <div class="demo-testimonial-card">
+        <img class="demo-testimonial-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face" alt="Mike T." width="80" height="80">
+        <div class="demo-testimonial-stars">★★★★☆</div>
+        <p class="demo-testimonial-text">"Great customer service and amazing products. Highly recommend!"</p>
+        <p class="demo-testimonial-author">Mike T.</p>
+        <p class="demo-testimonial-role">Chicago, USA</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Demo Testimonials",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "What Our Customers Say",
+      "label": "Heading"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 3,
+      "label": "Number of columns on desktop"
+    },
+    {
+      "type": "text",
+      "id": "background_color",
+      "default": "#f9f9f9",
+      "label": "Background color"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "default": 60,
+      "unit": "px",
+      "label": "Padding top"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "default": 60,
+      "unit": "px",
+      "label": "Padding bottom"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Demo Testimonials"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,248 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .demo-products-section {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .demo-products-section {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+  .demo-products-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+  }
+  @media screen and (max-width: 749px) {
+    .demo-products-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+  }
+  .demo-product-card {
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: 12px;
+    background: #f9f9f9;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .demo-product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  .demo-product-image {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    background: #fff;
+  }
+  .demo-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .demo-product-card:hover .demo-product-image img {
+    transform: scale(1.05);
+  }
+  .demo-product-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #e8521a;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .demo-product-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #1a1a2e;
+  }
+  .demo-product-price {
+    font-size: 1rem;
+    color: #e8521a;
+    font-weight: 700;
+  }
+  .demo-product-original-price {
+    text-decoration: line-through;
+    color: #999;
+    font-size: 0.875rem;
+    margin-left: 0.5rem;
+  }
+  .demo-add-btn {
+    margin-top: 1rem;
+    width: 100%;
+  }
+{%- endstyle -%}
+
+<div class="demo-products-section gradient color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="title-wrapper title-wrapper--no-top-margin">
+        <h2 class="title">{{ section.settings.heading }}</h2>
+        {%- if section.settings.description != blank -%}
+          <p class="description">{{ section.settings.description }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="demo-products-grid">
+      {%- for i in (1..section.settings.products_count) -%}
+        {%- case i -%}
+          {%- when 1 -%}
+            {% assign demo_title = "Premium Cotton T-Shirt" %}
+            {%- assign demo_price = "$29.99" -%}
+            {%- assign demo_original = "$49.99" -%}
+            {%- assign demo_badge = "Best Seller" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=600&fit=crop" -%}
+          {%- when 2 -%}
+            {% assign demo_title = "Classic Denim Jacket" %}
+            {%- assign demo_price = "$89.99" -%}
+            {%- assign demo_original = "" -%}
+            {%- assign demo_badge = "New" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&h=600&fit=crop" -%}
+          {%- when 3 -%}
+            {% assign demo_title = "Leather Crossbody Bag" %}
+            {%- assign demo_price = "$59.99" -%}
+            {%- assign demo_original = "$79.99" -%}
+            {%- assign demo_badge = "Sale" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=600&fit=crop" -%}
+          {%- when 4 -%}
+            {% assign demo_title = "Minimalist Watch" %}
+            {%- assign demo_price = "$149.99" -%}
+            {%- assign demo_original = "" -%}
+            {%- assign demo_badge = "" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=600&fit=crop" -%}
+          {%- when 5 -%}
+            {% assign demo_title = "Running Sneakers" %}
+            {%- assign demo_price = "$119.99" -%}
+            {%- assign demo_original = "$159.99" -%}
+            {%- assign demo_badge = "-25%" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=600&fit=crop" -%}
+          {%- when 6 -%}
+            {% assign demo_title = "Sunglasses" %}
+            {%- assign demo_price = "$79.99" -%}
+            {%- assign demo_original = "" -%}
+            {%- assign demo_badge = "Hot" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&h=600&fit=crop" -%}
+          {%- when 7 -%}
+            {% assign demo_title = "Cashmere Sweater" %}
+            {%- assign demo_price = "$199.99" -%}
+            {%- assign demo_original = "" -%}
+            {%- assign demo_badge = "" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&h=600&fit=crop" -%}
+          {%- when 8 -%}
+            {% assign demo_title = "Canvas Backpack" %}
+            {%- assign demo_price = "$49.99" -%}
+            {%- assign demo_original = "$69.99" -%}
+            {%- assign demo_badge = "Limited" -%}
+            {%- assign demo_image = "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=600&fit=crop" -%}
+        {%- endcase -%}
+
+        <div class="demo-product-card">
+          <div class="demo-product-image">
+            {%- if demo_badge != "" -%}
+              <span class="demo-product-badge">{{ demo_badge }}</span>
+            {%- endif -%}
+            <img
+              src="{{ demo_image }}"
+              alt="{{ demo_title }}"
+              width="600"
+              height="600"
+              loading="lazy"
+            >
+          </div>
+          <h3 class="demo-product-title">{{ demo_title }}</h3>
+          <p class="demo-product-price">
+            {{ demo_price }}
+            {%- if demo_original != "" -%}
+              <span class="demo-product-original-price">{{ demo_original }}</span>
+            {%- endif -%}
+          </p>
+          <button class="button button--small demo-add-btn">Add to Cart</button>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Demo Products",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Featured Products",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "label": "Number of products"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 4,
+      "label": "Number of columns on desktop"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Demo Products"
+    }
+  ]
+}
+{% endschema %}
