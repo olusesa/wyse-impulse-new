@@ -1616,12 +1616,6 @@
         "content": "Search Settings"
       },
       {
-        "type": "checkbox",
-        "id": "predictive_search_show_vendor",
-        "label": "Show vendor in predictive search results",
-        "default": true
-      },
-      {
         "type": "header",
         "content": "Collection Page"
       },
