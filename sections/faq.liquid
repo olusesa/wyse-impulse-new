@@ -1,0 +1,160 @@
+{{ 'component-accordion.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="faq-section section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="title-wrapper title-wrapper--no-top-margin page-width title-wrapper--self-padded-mobile title-wrapper--self-padded-desktop center">
+        <h2 class="title">{{ section.settings.heading }}</h2>
+        {%- if section.settings.description != blank -%}
+          <p class="description">{{ section.settings.description }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="faq-list">
+      {%- for block in section.blocks -%}
+        <div class="faq-item" {{ block.shopify_attributes }}>
+          <details>
+            <summary>
+              <div class="summary__title">
+                {% render 'icon-accordion', icon: block.settings.icon %}
+                <h3 class="h4 accordion__title">{{ block.settings.question }}</h3>
+              </div>
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </summary>
+            <div class="accordion__content rte" id="FAQ-{{ block.id }}-{{ section.id }}">
+              {{ block.settings.answer }}
+            </div>
+          </details>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.contact_title != blank -%}
+      <div class="faq-contact">
+        <p>{{ section.settings.contact_title }}</p>
+        <a href="{{ section.settings.contact_link }}" class="button">{{ section.settings.contact_button_text }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Frequently Asked Questions",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_bottom.label"
+    },
+    {
+      "type": "text",
+      "id": "contact_title",
+      "label": "Contact section title"
+    },
+    {
+      "type": "text",
+      "id": "contact_button_text",
+      "default": "Contact Us",
+      "label": "Contact button text"
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "default": "What is your return policy?",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "default": "<p>We offer a 30-day return policy for all unused items in their original packaging.</p>",
+          "label": "Answer"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            {"value": "none", "label": "None"},
+            {"value": "chat_bubble", "label": "Chat"},
+            {"value": "return", "label": "Return"},
+            {"value": "question_mark", "label": "Question"},
+            {"value": "check_mark", "label": "Check"}
+          ],
+          "default": "question_mark",
+          "label": "Icon"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        {"type": "question", "settings": {"question": "What is your return policy?", "answer": "<p>We offer a 30-day return policy for all unused items in their original packaging.</p>"}},
+        {"type": "question", "settings": {"question": "How long does shipping take?", "answer": "<p>Standard shipping takes 5-7 business days. Express shipping takes 2-3 business days.</p>"}},
+        {"type": "question", "settings": {"question": "Do you offer international shipping?", "answer": "<p>Yes, we ship to over 100 countries worldwide. Shipping costs vary by location.</p>"}}
+      ]
+    }
+  ]
+}
+</schema>

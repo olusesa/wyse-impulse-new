@@ -1,0 +1,200 @@
+{{ 'section-cart-abandonment.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --popup-width: {{ section.settings.popup_width }}px;
+  }
+{%- endstyle -%}
+
+<div class="cart-abandonment-popup" id="CartAbandonmentPopup" data-enabled="{{ section.settings.enabled }}">
+  <div class="cart-abandonment-popup__overlay"></div>
+  <div class="cart-abandonment-popup__content">
+    <button class="cart-abandonment-popup__close" aria-label="{{ 'accessibility.close' | t }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="cart-abandonment-popup__image">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 200 | image_tag: alt: 'Special offer' }}
+      {%- else -%}
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      {%- endif -%}
+    </div>
+
+    <h2 class="cart-abandonment-popup__heading">{{ section.settings.heading | default: 'Wait! Before you go...' }}</h2>
+    <p class="cart-abandonment-popup__text">{{ section.settings.message | default: 'Sign up to get 10% off your first order and never miss a deal!' }}</p>
+
+    <form class="cart-abandonment-popup__form" id="AbandonmentForm-{{ section.id }}">
+      <div class="form-field">
+        <input
+          type="email"
+          name="email"
+          placeholder="{{ section.settings.placeholder | default: 'Enter your email' }}"
+          required
+          class="form-input"
+          autocomplete="email"
+        >
+        <button type="submit" class="button cart-abandonment-popup__submit">
+          {{ section.settings.button_label | default: 'Get My 10% Off' }}
+        </button>
+      </div>
+      <p class="cart-abandonment-popup__privacy">{{ section.settings.privacy_text | default: 'We respect your privacy. Unsubscribe anytime.' }}</p>
+    </form>
+
+    <div class="cart-abandonment-popup__success" style="display: none;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2a9d5c" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <h3>{{ section.settings.success_message | default: "You're in! Check your inbox for your coupon code." }}</h3>
+    </div>
+
+    <button class="cart-abandonment-popup__skip">{{ section.settings.skip_link_text | default: 'No thanks, take me to checkout' }}</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const popup = document.getElementById('CartAbandonmentPopup');
+  if (!popup || popup.dataset.enabled === 'false') return;
+
+  const form = popup.querySelector('form');
+  const success = popup.querySelector('.cart-abandonment-popup__success');
+  const closeBtn = popup.querySelector('.cart-abandonment-popup__close');
+  const skipBtn = popup.querySelector('.cart-abandonment-popup__skip');
+  const overlay = popup.querySelector('.cart-abandonment-popup__overlay');
+
+  let hasShown = sessionStorage.getItem('abandonment_popup_shown');
+  let cartItems = 0;
+
+  try {
+    cartItems = parseInt({{ cart.item_count | default: 0 }});
+  } catch(e) {
+    cartItems = 0;
+  }
+
+  function showPopup() {
+    if (hasShown || cartItems === 0) return;
+    popup.classList.add('is-visible');
+    sessionStorage.setItem('abandonment_popup_shown', 'true');
+  }
+
+  function hidePopup() {
+    popup.classList.remove('is-visible');
+  }
+
+  closeBtn.addEventListener('click', hidePopup);
+  skipBtn.addEventListener('click', hidePopup);
+  overlay.addEventListener('click', hidePopup);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = form.querySelector('input').value;
+
+    // In production, this would send to Shopify customer API or a marketing app
+    // For now, we show success
+    form.style.display = 'none';
+    success.style.display = 'block';
+
+    // Store locally for demo
+    localStorage.setItem('abandonment_email', email);
+  });
+
+  // Show after delay if cart has items
+  if (cartItems > 0) {
+    setTimeout(showPopup, {{ section.settings.delay | default: 30 }} * 1000);
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Cart Abandonment Popup",
+  "tag": "section",
+  "class": "cart-abandonment-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable popup",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "delay",
+      "label": "Show after (seconds)",
+      "min": 5,
+      "max": 120,
+      "step": 5,
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "popup_width",
+      "label": "Popup width (px)",
+      "min": 300,
+      "max": 500,
+      "step": 20,
+      "default": 400
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Wait! Before you go..."
+    },
+    {
+      "type": "textarea",
+      "id": "message",
+      "label": "Message",
+      "default": "Sign up to get 10% off your first order and never miss a deal!"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email placeholder",
+      "default": "Enter your email"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Get My 10% Off"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "You're in! Check your inbox for your coupon code."
+    },
+    {
+      "type": "text",
+      "id": "privacy_text",
+      "label": "Privacy text",
+      "default": "We respect your privacy. Unsubscribe anytime."
+    },
+    {
+      "type": "text",
+      "id": "skip_link_text",
+      "label": "Skip link text",
+      "default": "No thanks, take me to checkout"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Popup image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart Abandonment Popup"
+    }
+  ]
+}
+{% endschema %}

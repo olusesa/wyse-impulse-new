@@ -1,0 +1,143 @@
+{{ 'component-rating.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="trust-badges-section section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="title-wrapper title-wrapper--no-top-margin page-width title-wrapper--self-padded-mobile title-wrapper--self-padded-desktop">
+        <h2 class="title">{{ section.settings.heading }}</h2>
+      </div>
+    {%- endif -%}
+
+    <div class="trust-badges-grid">
+      {%- for block in section.blocks -%}
+        <div class="trust-badge-item" {{ block.shopify_attributes }}>
+          <div class="trust-badge-icon">
+            {%- case block.settings.icon -%}
+              {%- when 'shipping' -%}
+                {{- 'icon-shipping.svg' | inline_asset_content -}}
+              {%- when 'secure' -%}
+                {{- 'icon-lock.svg' | inline_asset_content -}}
+              {%- when 'return' -%}
+                {{- 'icon-return.svg' | inline_asset_content -}}
+              {%- when 'support' -%}
+                {{- 'icon-question-mark.svg' | inline_asset_content -}}
+              {%- when 'guarantee' -%}
+                {{- 'icon-check-mark.svg' | inline_asset_content -}}
+              {%- when 'fast' -%}
+                {{- 'icon-truck.svg' | inline_asset_content -}}
+              {%- else -%}
+                {{- 'icon-check-mark.svg' | inline_asset_content -}}
+            {%- endcase -%}
+          </div>
+          <div class="trust-badge-text">
+            <span class="trust-badge-title">{{ block.settings.title }}</span>
+            {%- if block.settings.description != blank -%}
+              <span class="trust-badge-description">{{ block.settings.description }}</span>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust Badges",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Why Shop With Us",
+      "label": "Heading"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Trust Badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            {"value": "shipping", "label": "Shipping"},
+            {"value": "secure", "label": "Secure"},
+            {"value": "return", "label": "Return"},
+            {"value": "support", "label": "Support"},
+            {"value": "guarantee", "label": "Guarantee"},
+            {"value": "fast", "label": "Fast Delivery"}
+          ],
+          "default": "shipping",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "default": "Free Shipping",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "default": "On orders over $50",
+          "label": "Description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Badges",
+      "blocks": [
+        {"type": "badge", "settings": {"icon": "shipping", "title": "Free Shipping", "description": "On orders over $50"}},
+        {"type": "badge", "settings": {"icon": "secure", "title": "Secure Checkout", "description": "100% secure payment"}},
+        {"type": "badge", "settings": {"icon": "return", "title": "Easy Returns", "description": "30-day return policy"}},
+        {"type": "badge", "settings": {"icon": "support", "title": "24/7 Support", "description": "Dedicated customer service"}}
+      ]
+    }
+  ]
+}
+</schema>

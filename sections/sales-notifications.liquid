@@ -1,0 +1,120 @@
+{{ 'section-sales-notifications.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --position: {{ section.settings.position }};
+  }
+{%- endstyle -%}
+
+<script src="{{ 'sales-notifications.js' | asset_url }}" defer="defer"></script>
+
+<div class="sales-notification-wrapper"
+  id="SalesNotification-{{ section.id }}"
+  data-enabled="{{ section.settings.enabled }}"
+  data-display-time="{{ section.settings.display_time }}"
+  data-interval="{{ section.settings.interval }}"
+  data-position="{{ section.settings.position }}"
+>
+  <div class="sales-notification" role="status" aria-live="polite">
+    <button class="sales-notification__close" aria-label="Close notification">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="sales-notification__image">
+      {%- if section.settings.notification_image != blank -%}
+        {{ section.settings.notification_image | image_url: width: 80 | image_tag: loading: 'lazy', alt: 'Product image' }}
+      {%- else -%}
+        <div class="sales-notification__placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="sales-notification__content">
+      <p class="sales-notification__text">
+        <span class="sales-notification__location">{{ section.settings.default_location | default: 'Someone' }}</span>
+        {{ section.settings.message | default: 'just purchased' }}
+      </p>
+      <a href="#" class="sales-notification__product">{{ section.settings.product_name | default: 'a product' }}</a>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Sales Notifications",
+  "tag": "section",
+  "class": "sales-notifications-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable sales notifications",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "options": [
+        { "value": "bottom-left", "label": "Bottom left" },
+        { "value": "bottom-right", "label": "Bottom right" },
+        { "value": "top-left", "label": "Top left" },
+        { "value": "top-right", "label": "Top right" }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "range",
+      "id": "display_time",
+      "label": "Display time (seconds)",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "interval",
+      "label": "Time between notifications (seconds)",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "default_location",
+      "label": "Default location text",
+      "default": "Someone from",
+      "info": "Use {{location}} in message to dynamically insert location"
+    },
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Message",
+      "default": "just bought"
+    },
+    {
+      "type": "text",
+      "id": "product_name",
+      "label": "Default product name",
+      "default": "Popular Item"
+    },
+    {
+      "type": "image_picker",
+      "id": "notification_image",
+      "label": "Notification image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sales Notifications"
+    }
+  ]
+}
+{% endschema %}

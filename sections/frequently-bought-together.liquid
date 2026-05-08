@@ -1,0 +1,270 @@
+{{ 'section-frequently-bought.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+    background: {{ section.settings.background_color }};
+  }
+{%- endstyle -%}
+
+<div class="fbt-section impulse-reveal" data-product-id="{{ product.id }}">
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="fbt-header">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="fbt-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="fbt-title">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.subheading != blank -%}
+          <p class="fbt-subtitle">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="fbt-products" id="FBT-Products-{{ section.id }}">
+      <div class="fbt-loading">
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+
+    <div class="fbt-summary" id="FBT-Summary-{{ section.id }}" style="display: none;">
+      <div class="fbt-total">
+        <span class="fbt-total-label">{{ section.settings.total_label | default: 'Total price:' }}</span>
+        <span class="fbt-total-price"></span>
+      </div>
+      <button class="button fbt-add-all" id="FBT-AddAll-{{ section.id }}">
+        {{ section.settings.button_label | default: 'Add All to Cart' }}
+      </button>
+      <p class="fbt-savings">{{ section.settings.savings_text | default: 'Save %s when you buy all items' }}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const fbtSection = document.querySelector('.fbt-section[data-product-id]');
+  if (!fbtSection) return;
+
+  const productId = fbtSection.dataset.productId;
+  const productsContainer = fbtSection.querySelector('.fbt-products');
+  const summaryContainer = fbtSection.querySelector('.fbt-summary');
+  const totalPriceEl = summaryContainer.querySelector('.fbt-total-price');
+  const savingsEl = summaryContainer.querySelector('.fbt-savings');
+  const addAllBtn = fbtSection.querySelector('.fbt-add-all');
+
+  let selectedProducts = [];
+  let totalPrice = 0;
+  let originalPrice = 0;
+
+  function fetchRecommendations() {
+    fetch(`/products/${productId}/recommendations?limit=3`)
+      .then(response => response.json())
+      .then(data => {
+        if (data.products && data.products.length > 0) {
+          renderProducts(data.products);
+        } else {
+          productsContainer.innerHTML = '<p class="fbt-empty">No recommendations available</p>';
+        }
+      })
+      .catch(() => {
+        productsContainer.innerHTML = '<p class="fbt-empty">Unable to load recommendations</p>';
+      });
+  }
+
+  function renderProducts(products) {
+    const items = [products[0], products[1]].filter(Boolean);
+    if (items.length === 0) {
+      productsContainer.innerHTML = '<p class="fbt-empty">No related products found</p>';
+      return;
+    }
+
+    productsContainer.innerHTML = items.map((product, index) => `
+      <div class="fbt-item" data-variant-id="${product.variants[0].id}" data-price="${product.price}" data-original="${product.compare_at_price || product.price}">
+        <div class="fbt-item__image">
+          <img src="${product.featured_image}" alt="${product.title}" loading="lazy">
+        </div>
+        <div class="fbt-item__info">
+          <h3 class="fbt-item__title">${product.title}</h3>
+          <div class="fbt-item__price">
+            <span class="current">${formatMoney(product.price)}</span>
+            ${product.compare_at_price ? `<span class="original">${formatMoney(product.compare_at_price)}</span>` : ''}
+          </div>
+        </div>
+        <label class="fbt-checkbox">
+          <input type="checkbox" checked data-index="${index}">
+          <span class="checkmark"></span>
+        </label>
+      </div>
+    `).join('');
+
+    initEventListeners();
+    updateSummary();
+  }
+
+  function initEventListeners() {
+    productsContainer.querySelectorAll('.fbt-checkbox input').forEach(checkbox => {
+      checkbox.addEventListener('change', updateSummary);
+    });
+
+    productsContainer.querySelectorAll('.fbt-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        if (e.target.tagName !== 'INPUT') {
+          const checkbox = item.querySelector('input');
+          checkbox.checked = !checkbox.checked;
+          updateSummary();
+        }
+      });
+    });
+  }
+
+  function updateSummary() {
+    selectedProducts = [];
+    totalPrice = 0;
+    originalPrice = 0;
+
+    productsContainer.querySelectorAll('.fbt-item').forEach(item => {
+      const checkbox = item.querySelector('input');
+      if (checkbox.checked) {
+        selectedProducts.push({
+          id: item.dataset.variantId,
+          price: parseInt(item.dataset.price),
+          original: parseInt(item.dataset.original)
+        });
+        totalPrice += parseInt(item.dataset.price);
+        originalPrice += parseInt(item.dataset.original);
+      }
+    });
+
+    if (selectedProducts.length > 0) {
+      totalPriceEl.textContent = formatMoney(totalPrice);
+      const savings = originalPrice - totalPrice;
+      if (savings > 0) {
+        savingsEl.textContent = savingsEl.textContent.replace('%s', formatMoney(savings));
+        savingsEl.style.display = 'block';
+      } else {
+        savingsEl.style.display = 'none';
+      }
+      summaryContainer.style.display = 'block';
+    } else {
+      summaryContainer.style.display = 'none';
+    }
+  }
+
+  function formatMoney(cents) {
+    return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  }
+
+  addAllBtn.addEventListener('click', () => {
+    if (selectedProducts.length === 0) return;
+
+    addAllBtn.disabled = true;
+    addAllBtn.querySelector('span').textContent = 'Adding...';
+
+    const items = selectedProducts.map(p => ({ id: p.id, quantity: 1 }));
+
+    fetch(window.routes.cart_add_url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ items })
+    })
+    .then(() => {
+      document.dispatchEvent(new CustomEvent('cart:refresh'));
+      addAllBtn.querySelector('span').textContent = 'Added!';
+      setTimeout(() => {
+        addAllBtn.querySelector('span').textContent = '{{ section.settings.button_label | default: "Add All to Cart" | t }}';
+        addAllBtn.disabled = false;
+      }, 2000);
+    })
+    .catch(() => {
+      addAllBtn.disabled = false;
+      addAllBtn.querySelector('span').textContent = '{{ section.settings.button_label | default: "Add All to Cart" | t }}';
+    });
+  });
+
+  fetchRecommendations();
+});
+</script>
+
+{% schema %}
+{
+  "name": "Freq Bought Together",
+  "tag": "section",
+  "class": "impulse-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently Bought Together"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Complete your purchase with these matching items"
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "label": "Total label",
+      "default": "Total price:"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add All to Cart"
+    },
+    {
+      "type": "text",
+      "id": "savings_text",
+      "label": "Savings text",
+      "default": "Save %s when you buy all items",
+      "info": "Use %s to display the savings amount"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f9f9f9"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Frequently Bought Together"
+    }
+  ]
+}
+{% endschema %}

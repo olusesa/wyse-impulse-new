@@ -1,0 +1,178 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} .impulse-countdown {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+  #shopify-section-{{ section.id }} .impulse-countdown__number {
+    background: {{ section.settings.accent_color }};
+  }
+  #shopify-section-{{ section.id }} .impulse-countdown__separator {
+    color: {{ section.settings.accent_color }};
+  }
+{%- endstyle -%}
+
+<div class="impulse-countdown color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width">
+    {%- if section.settings.eyebrow != blank -%}
+      <span class="impulse-section-header__eyebrow impulse-reveal">{{ section.settings.eyebrow | escape }}</span>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <h2 class="impulse-countdown__heading impulse-reveal">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- if section.settings.subtext != blank -%}
+      <p class="impulse-countdown__subtext impulse-reveal impulse-reveal--delay-1">{{ section.settings.subtext | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.end_date != blank -%}
+      <div
+        class="impulse-countdown__timer impulse-reveal impulse-reveal--delay-2"
+        data-countdown="{{ section.settings.end_date }}"
+      >
+        {%- if section.settings.show_days -%}
+          <div class="impulse-countdown__unit">
+            <span class="impulse-countdown__number" data-countdown-days>00</span>
+            <span class="impulse-countdown__label">Days</span>
+          </div>
+          <span class="impulse-countdown__separator" aria-hidden="true">:</span>
+        {%- endif -%}
+
+        <div class="impulse-countdown__unit">
+          <span class="impulse-countdown__number" data-countdown-hours>00</span>
+          <span class="impulse-countdown__label">Hours</span>
+        </div>
+        <span class="impulse-countdown__separator" aria-hidden="true">:</span>
+
+        <div class="impulse-countdown__unit">
+          <span class="impulse-countdown__number" data-countdown-minutes>00</span>
+          <span class="impulse-countdown__label">Minutes</span>
+        </div>
+        <span class="impulse-countdown__separator" aria-hidden="true">:</span>
+
+        <div class="impulse-countdown__unit">
+          <span class="impulse-countdown__number" data-countdown-seconds>00</span>
+          <span class="impulse-countdown__label">Seconds</span>
+        </div>
+
+        <div class="impulse-countdown__expired" data-countdown-expired hidden>
+          {{ section.settings.expired_text | default: 'This offer has ended.' | escape }}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank -%}
+      <div class="impulse-reveal impulse-reveal--delay-3">
+        <a
+          href="{{ section.settings.button_link | default: '#' }}"
+          class="button button--primary"
+          style="background-color: {{ section.settings.accent_color }}; border-color: {{ section.settings.accent_color }};"
+        >
+          {{ section.settings.button_label | escape }}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "tag": "section",
+  "class": "impulse-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Limited Time Offer"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Sale Ends In"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Don't miss out on our biggest sale of the season."
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date & time",
+      "info": "Format: YYYY-MM-DDTHH:MM:SS (e.g. 2026-12-31T23:59:59)",
+      "default": "2026-12-31T23:59:59"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_days",
+      "label": "Show days",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "expired_text",
+      "label": "Expired message",
+      "default": "This offer has ended."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop the Sale"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#e8521a"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown Timer",
+      "settings": {
+        "eyebrow": "Limited Time Offer",
+        "heading": "Sale Ends In",
+        "subtext": "Don't miss out on our biggest sale of the season.",
+        "button_label": "Shop the Sale",
+        "end_date": "2026-12-31T23:59:59"
+      }
+    }
+  ]
+}
+{% endschema %}

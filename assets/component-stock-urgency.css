@@ -1,0 +1,74 @@
+.stock-urgency {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+  border: 1px solid #ffcccc;
+  border-radius: 8px;
+  animation: pulse 2s infinite;
+}
+
+.stock-urgency__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.stock-urgency__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cc0000;
+}
+
+.stock-urgency__count {
+  color: #ff3333;
+  font-weight: 700;
+}
+
+.stock-urgency--low {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffebeb 100%);
+  border-color: #ff9999;
+}
+
+.stock-urgency--very-low {
+  background: linear-gradient(135deg, #fff0f0 0%, #ffe0e0 100%);
+  border-color: #ff6666;
+  animation: shake 0.5s infinite;
+}
+
+.stock-urgency--hidden {
+  display: none;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .stock-urgency {
+    padding: 8px 10px;
+  }
+
+  .stock-urgency__text {
+    font-size: 12px;
+  }
+}

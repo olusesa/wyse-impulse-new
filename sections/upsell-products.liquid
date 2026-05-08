@@ -1,0 +1,383 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+    background: {{ section.settings.background_color }};
+  }
+  #shopify-section-{{ section.id }} .upsell-card:hover {
+    border-color: {{ section.settings.accent_color }};
+  }
+  #shopify-section-{{ section.id }} .upsell-add-btn {
+    background: {{ section.settings.accent_color }};
+    border-color: {{ section.settings.accent_color }};
+  }
+  #shopify-section-{{ section.id }} .upsell-badge {
+    background: {{ section.settings.accent_color }};
+  }
+{%- endstyle -%}
+
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+<div class="impulse-upsell-section">
+  <div class="page-width">
+
+    {%- if section.settings.heading != blank -%}
+      <div class="impulse-upsell__header">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="impulse-upsell__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="impulse-upsell__title">{{ section.settings.heading | escape }}</h2>
+      </div>
+    {%- endif -%}
+
+    <div class="impulse-upsell__grid">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'product' -%}
+            {%- assign upsell_product = block.settings.product -%}
+            {%- if upsell_product != blank -%}
+              <div class="upsell-card" {{ block.shopify_attributes }}>
+                <a href="{{ upsell_product.url }}" class="upsell-card__image-link">
+                  {%- if block.settings.badge != blank -%}
+                    <span class="upsell-badge">{{ block.settings.badge | escape }}</span>
+                  {%- elsif upsell_product.compare_at_price > upsell_product.price -%}
+                    {%- assign savings_pct = upsell_product.compare_at_price | minus: upsell_product.price | times: 100 | divided_by: upsell_product.compare_at_price -%}
+                    <span class="upsell-badge">Save {{ savings_pct }}%</span>
+                  {%- endif -%}
+                  {%- if upsell_product.featured_image -%}
+                    {{
+                      upsell_product.featured_image
+                      | image_url: width: 400
+                      | image_tag:
+                        loading: 'lazy',
+                        widths: '200, 300, 400',
+                        sizes: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw',
+                        class: 'upsell-card__image',
+                        alt: upsell_product.title
+                    }}
+                  {%- else -%}
+                    {{ 'product-apparel-2' | placeholder_svg_tag: 'placeholder-svg upsell-card__image' }}
+                  {%- endif -%}
+                </a>
+
+                <div class="upsell-card__info">
+                  {%- if section.settings.show_vendor and upsell_product.vendor != blank -%}
+                    <p class="upsell-card__vendor">{{ upsell_product.vendor }}</p>
+                  {%- endif -%}
+                  <h3 class="upsell-card__title">
+                    <a href="{{ upsell_product.url }}">{{ upsell_product.title | escape }}</a>
+                  </h3>
+
+                  <div class="upsell-card__price">
+                    {%- if upsell_product.compare_at_price > upsell_product.price -%}
+                      <span class="upsell-card__price--sale">{{ upsell_product.price | money }}</span>
+                      <s class="upsell-card__price--compare">{{ upsell_product.compare_at_price | money }}</s>
+                    {%- else -%}
+                      <span>{{ upsell_product.price | money }}</span>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if block.settings.description != blank -%}
+                    <p class="upsell-card__desc">{{ block.settings.description | escape }}</p>
+                  {%- endif -%}
+
+                  <div class="upsell-card__actions">
+                    {%- if upsell_product.available -%}
+                      {%- if upsell_product.variants.size == 1 -%}
+                        <product-form data-section-id="{{ section.id }}">
+                          {%- form 'product', upsell_product, id: 'upsell-form-{{ section.id }}-{{ upsell_product.id }}', class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                            <input type="hidden" name="id" value="{{ upsell_product.selected_or_first_available_variant.id }}">
+                            <button type="submit" name="add" class="button upsell-add-btn">
+                              <span>{{ section.settings.button_label | default: 'Add to Cart' }}</span>
+                              {%- render 'loading-spinner' -%}
+                            </button>
+                          {%- endform -%}
+                        </product-form>
+                      {%- else -%}
+                        <a href="{{ upsell_product.url }}" class="button upsell-add-btn">
+                          {{ 'products.product.choose_options' | t }}
+                        </a>
+                      {%- endif -%}
+                    {%- else -%}
+                      <button class="button upsell-add-btn" disabled>{{ 'products.product.sold_out' | t }}</button>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+  </div>
+</div>
+
+<style>
+  .impulse-upsell-section {
+    margin-top: 4rem;
+  }
+
+  .impulse-upsell__header {
+    text-align: center;
+    margin-bottom: 3.2rem;
+  }
+
+  .impulse-upsell__eyebrow {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--impulse-accent, #e8521a);
+    margin-bottom: 0.8rem;
+  }
+
+  .impulse-upsell__title {
+    font-size: clamp(2rem, 3vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .impulse-upsell__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .impulse-upsell__grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media screen and (min-width: 990px) {
+    .impulse-upsell__grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .upsell-card {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background: #fff;
+  }
+
+  .upsell-card:hover {
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  }
+
+  .upsell-card__image-link {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+  }
+
+  .upsell-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .upsell-card:hover .upsell-card__image {
+    transform: scale(1.05);
+  }
+
+  .upsell-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    z-index: 2;
+  }
+
+  .upsell-card__info {
+    padding: 1.6rem;
+  }
+
+  .upsell-card__vendor {
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.6;
+    margin-bottom: 0.4rem;
+  }
+
+  .upsell-card__title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .upsell-card__title a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .upsell-card__price {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+  }
+
+  .upsell-card__price--sale { color: var(--impulse-accent, #e8521a); }
+
+  .upsell-card__price--compare {
+    font-size: 1.2rem;
+    font-weight: 400;
+    opacity: 0.5;
+  }
+
+  .upsell-card__desc {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    opacity: 0.7;
+    margin-bottom: 1.2rem;
+  }
+
+  .upsell-add-btn {
+    width: 100%;
+    color: #fff !important;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1rem;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .upsell-add-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+  }
+
+  .upsell-add-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Upsell Products",
+  "tag": "section",
+  "class": "impulse-section",
+  "max_blocks": 4,
+  "enabled_on": {
+    "templates": ["product", "index", "collection"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "You May Also Like"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Complete the Look"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Add to cart button label",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#e8521a"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Upsell product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge text (e.g. Best Seller, New)"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Short description"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Upsell Products",
+      "settings": {
+        "eyebrow": "You May Also Like",
+        "heading": "Complete the Look",
+        "button_label": "Add to Cart",
+        "accent_color": "#e8521a"
+      },
+      "blocks": [
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" }
+      ]
+    }
+  ]
+}
+{% endschema %}

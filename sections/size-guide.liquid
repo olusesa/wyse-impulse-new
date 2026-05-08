@@ -1,0 +1,274 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="size-guide-section section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="page-width page-width--narrow">
+    {%- if section.settings.heading != blank -%}
+      <div class="title-wrapper title-wrapper--no-top-margin center">
+        <h2 class="title">{{ section.settings.heading }}</h2>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.guide_image != blank -%}
+      <div class="size-guide-image">
+        <img
+          src="{{ section.settings.guide_image | image_url: width: 800 }}"
+          alt="{{ section.settings.guide_image.alt | escape }}"
+          width="800"
+          height="{{ 800 | divided_by: section.settings.guide_image.aspect_ratio | ceil }}"
+        >
+      </div>
+    {%- else -%}
+      <div class="size-guide-table">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ section.settings.size_column_1 | default: 'Size' }}</th>
+              <th>{{ section.settings.size_column_2 | default: 'Chest (in)' }}</th>
+              <th>{{ section.settings.size_column_3 | default: 'Waist (in)' }}</th>
+              <th>{{ section.settings.size_column_4 | default: 'Length (in)' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for i in (1..6) -%}
+              {%- assign size = 'size_' | append: i -%}
+              {%- assign col1 = size | append: '_col1' -%}
+              {%- assign col2 = size | append: '_col2' -%}
+              {%- assign col3 = size | append: '_col3' -%}
+              {%- assign col4 = size | append: '_col4' -%}
+              {%- if section.settings[col1] != blank -%}
+                <tr>
+                  <td>{{ section.settings[col1] }}</td>
+                  <td>{{ section.settings[col2] }}</td>
+                  <td>{{ section.settings[col3] }}</td>
+                  <td>{{ section.settings[col4] }}</td>
+                </tr>
+              {%- endif -%}
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.note != blank -%}
+      <div class="size-guide-note">
+        <p>{{ section.settings.note }}</p>
+      </div>
+    {%- endif -%}
+
+    <div class="size-guide-fit-guide">
+      <h3>{{ section.settings.fit_guide_title | default: 'How to Measure' }}</h3>
+      <div class="fit-guide-steps">
+        <div class="fit-guide-step">
+          <span class="step-number">1</span>
+          <p>{{ section.settings.fit_step_1 | default: 'Chest: Measure around the fullest part of your chest' }}</p>
+        </div>
+        <div class="fit-guide-step">
+          <span class="step-number">2</span>
+          <p>{{ section.settings.fit_step_2 | default: 'Waist: Measure around your natural waistline' }}</p>
+        </div>
+        <div class="fit-guide-step">
+          <span class="step-number">3</span>
+          <p>{{ section.settings.fit_step_3 | default: 'Length: Measure from shoulder to desired length' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Size Guide",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Size Guide",
+      "label": "Heading"
+    },
+    {
+      "type": "image_picker",
+      "id": "guide_image",
+      "label": "Size guide image (optional)"
+    },
+    {
+      "type": "text",
+      "id": "size_column_1",
+      "default": "Size",
+      "label": "Column 1 header"
+    },
+    {
+      "type": "text",
+      "id": "size_column_2",
+      "default": "Chest (in)",
+      "label": "Column 2 header"
+    },
+    {
+      "type": "text",
+      "id": "size_column_3",
+      "default": "Waist (in)",
+      "label": "Column 3 header"
+    },
+    {
+      "type": "text",
+      "id": "size_column_4",
+      "default": "Length (in)",
+      "label": "Column 4 header"
+    },
+    {
+      "type": "text",
+      "id": "size_1_col1", "default": "XS", "label": "Row 1, Size"
+    },
+    {
+      "type": "text",
+      "id": "size_1_col2", "default": "32-34", "label": "Row 1, Col 2"
+    },
+    {
+      "type": "text",
+      "id": "size_1_col3", "default": "26-28", "label": "Row 1, Col 3"
+    },
+    {
+      "type": "text",
+      "id": "size_1_col4", "default": "28", "label": "Row 1, Col 4"
+    },
+    {
+      "type": "text",
+      "id": "size_2_col1", "default": "S", "label": "Row 2, Size"
+    },
+    {
+      "type": "text",
+      "id": "size_2_col2", "default": "34-36", "label": "Row 2, Col 2"
+    },
+    {
+      "type": "text",
+      "id": "size_2_col3", "default": "28-30", "label": "Row 2, Col 3"
+    },
+    {
+      "type": "text",
+      "id": "size_2_col4", "default": "29", "label": "Row 2, Col 4"
+    },
+    {
+      "type": "text",
+      "id": "size_3_col1", "default": "M", "label": "Row 3, Size"
+    },
+    {
+      "type": "text",
+      "id": "size_3_col2", "default": "36-38", "label": "Row 3, Col 2"
+    },
+    {
+      "type": "text",
+      "id": "size_3_col3", "default": "30-32", "label": "Row 3, Col 3"
+    },
+    {
+      "type": "text",
+      "id": "size_3_col4", "default": "30", "label": "Row 3, Col 4"
+    },
+    {
+      "type": "text",
+      "id": "size_4_col1", "default": "L", "label": "Row 4, Size"
+    },
+    {
+      "type": "text",
+      "id": "size_4_col2", "default": "38-40", "label": "Row 4, Col 2"
+    },
+    {
+      "type": "text",
+      "id": "size_4_col3", "default": "32-34", "label": "Row 4, Col 3"
+    },
+    {
+      "type": "text",
+      "id": "size_4_col4", "default": "31", "label": "Row 4, Col 4"
+    },
+    {
+      "type": "text",
+      "id": "size_5_col1", "default": "XL", "label": "Row 5, Size"
+    },
+    {
+      "type": "text",
+      "id": "size_5_col2", "default": "40-42", "label": "Row 5, Col 2"
+    },
+    {
+      "type": "text",
+      "id": "size_5_col3", "default": "34-36", "label": "Row 5, Col 3"
+    },
+    {
+      "type": "text",
+      "id": "size_5_col4", "default": "32", "label": "Row 5, Col 4"
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "default": "Measurements are in inches. For the best fit, we recommend sizing up if you're between sizes.",
+      "label": "Note"
+    },
+    {
+      "type": "text",
+      "id": "fit_guide_title",
+      "default": "How to Measure",
+      "label": "Fit guide title"
+    },
+    {
+      "type": "text",
+      "id": "fit_step_1",
+      "default": "Chest: Measure around the fullest part of your chest, keeping the tape horizontal.",
+      "label": "Fit step 1"
+    },
+    {
+      "type": "text",
+      "id": "fit_step_2",
+      "default": "Waist: Measure around your natural waistline, keeping the tape comfortably loose.",
+      "label": "Fit step 2"
+    },
+    {
+      "type": "text",
+      "id": "fit_step_3",
+      "default": "Hips: Measure around the fullest part of your hips, about 8 inches below your waist.",
+      "label": "Fit step 3"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_top.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 40,
+      "unit": "px",
+      "label": "t:sections.all.padding_bottom.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Size Guide"
+    }
+  ]
+}
+</schema>

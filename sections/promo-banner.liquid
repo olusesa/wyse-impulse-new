@@ -1,0 +1,231 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} .impulse-promo-banner {
+    min-height: {{ section.settings.min_height }}vh;
+    {%- if section.settings.content_position == 'center' -%}
+      justify-content: center;
+      text-align: center;
+    {%- elsif section.settings.content_position == 'right' -%}
+      justify-content: flex-end;
+    {%- else -%}
+      justify-content: flex-start;
+    {%- endif -%}
+  }
+  #shopify-section-{{ section.id }} .impulse-promo-banner__overlay {
+    background: linear-gradient(
+      {%- if section.settings.overlay_direction == 'left' -%}to right{%- elsif section.settings.overlay_direction == 'right' -%}to left{%- elsif section.settings.overlay_direction == 'top' -%}to bottom{%- else -%}to top{%- endif -%},
+      {{ section.settings.overlay_color | color_modify: 'alpha', section.settings.overlay_opacity | divided_by: 100.0 }} 0%,
+      {{ section.settings.overlay_color | color_modify: 'alpha', section.settings.overlay_opacity | times: 0.3 | divided_by: 100.0 }} 100%
+    );
+  }
+{%- endstyle -%}
+
+<div class="impulse-promo-banner color-{{ section.settings.color_scheme }}">
+  {%- if section.settings.image != blank -%}
+    <div class="impulse-promo-banner__media">
+      {{
+        section.settings.image
+        | image_url: width: 2000
+        | image_tag:
+          loading: 'lazy',
+          widths: '750, 1100, 1500, 2000',
+          sizes: '100vw'
+      }}
+    </div>
+  {%- else -%}
+    <div class="impulse-promo-banner__media">
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    </div>
+  {%- endif -%}
+
+  <div class="impulse-promo-banner__overlay"></div>
+
+  <div class="page-width">
+    <div class="impulse-promo-banner__content impulse-reveal">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="impulse-promo-banner__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ section.settings.heading_tag }} class="impulse-promo-banner__heading" style="color: {{ section.settings.text_color }};">
+          {{ section.settings.heading }}
+        </{{ section.settings.heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <div class="impulse-promo-banner__text" style="color: {{ section.settings.text_color }};">
+          {{ section.settings.text }}
+        </div>
+      {%- endif -%}
+
+      <div class="impulse-promo-banner__buttons">
+        {%- if section.settings.button_label != blank -%}
+          <a
+            href="{{ section.settings.button_link | default: '#' }}"
+            class="impulse-promo-banner__btn impulse-promo-banner__btn--primary"
+          >
+            {{ section.settings.button_label | escape }}
+          </a>
+        {%- endif -%}
+
+        {%- if section.settings.button_label_2 != blank -%}
+          <a
+            href="{{ section.settings.button_link_2 | default: '#' }}"
+            class="impulse-promo-banner__btn impulse-promo-banner__btn--secondary"
+          >
+            {{ section.settings.button_label_2 | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Promo Banner",
+  "tag": "section",
+  "class": "impulse-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 30,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "label": "Section height",
+      "default": 60
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "overlay_direction",
+      "label": "Overlay direction",
+      "options": [
+        { "value": "bottom", "label": "Bottom to top" },
+        { "value": "top", "label": "Top to bottom" },
+        { "value": "left", "label": "Left to right" },
+        { "value": "right", "label": "Right to left" }
+      ],
+      "default": "bottom"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay opacity",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "New Collection"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Discover Our Latest Arrivals</p>"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading size",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Subtext",
+      "default": "<p>Explore our curated selection of premium products.</p>"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Primary button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Secondary button"
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Button link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promo Banner",
+      "settings": {
+        "eyebrow": "New Collection",
+        "heading": "<p>Discover Our Latest Arrivals</p>",
+        "text": "<p>Explore our curated selection of premium products.</p>",
+        "button_label": "Shop Now",
+        "min_height": 60
+      }
+    }
+  ]
+}
+{% endschema %}

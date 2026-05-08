@@ -1,0 +1,230 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+  #shopify-section-{{ section.id }} .impulse-promo-grid__item {
+    min-height: {{ section.settings.block_height }}vh;
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }}">
+  {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+    <div class="page-width">
+      <div class="impulse-section-header impulse-reveal">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="impulse-section-header__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="impulse-section-header__title">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="impulse-section-header__subtitle">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="impulse-promo-grid impulse-promo-grid--{{ section.settings.layout }}">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'promo_item' -%}
+          <div
+            class="impulse-promo-grid__item{% if block.settings.tall %} impulse-promo-grid__item--tall{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {%- if block.settings.image != blank -%}
+              <div class="impulse-promo-grid__media">
+                {{
+                  block.settings.image
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '600, 900, 1200',
+                    sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+                }}
+              </div>
+            {%- else -%}
+              <div class="impulse-promo-grid__media">
+                {{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              </div>
+            {%- endif -%}
+
+            <div class="impulse-promo-grid__overlay"></div>
+
+            <div class="impulse-promo-grid__content">
+              {%- if block.settings.label != blank -%}
+                <p class="impulse-promo-grid__label">{{ block.settings.label | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.title != blank -%}
+                <h3 class="impulse-promo-grid__title">{{ block.settings.title | escape }}</h3>
+              {%- endif -%}
+              {%- if block.settings.link_label != blank -%}
+                <a
+                  href="{{ block.settings.link | default: '#' }}"
+                  class="impulse-promo-grid__link"
+                >
+                  {{ block.settings.link_label | escape }}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Promotional Grid",
+  "tag": "section",
+  "class": "impulse-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "2", "label": "2 columns" },
+        { "value": "3", "label": "3 columns" },
+        { "value": "featured", "label": "Featured (1 large + 2 small)" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "range",
+      "id": "block_height",
+      "min": 25,
+      "max": 80,
+      "step": 5,
+      "unit": "vh",
+      "label": "Block height",
+      "default": 45
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promo_item",
+      "name": "Promo item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label (small text)",
+          "default": "New Arrivals"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Shop Women"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "tall",
+          "label": "Double height (featured layout)",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promotional Grid",
+      "settings": {
+        "heading": "Shop by Category",
+        "layout": "3",
+        "block_height": 45
+      },
+      "blocks": [
+        {
+          "type": "promo_item",
+          "settings": {
+            "label": "New Season",
+            "title": "Women's Collection",
+            "link_label": "Shop Now"
+          }
+        },
+        {
+          "type": "promo_item",
+          "settings": {
+            "label": "Trending",
+            "title": "Men's Collection",
+            "link_label": "Shop Now"
+          }
+        },
+        {
+          "type": "promo_item",
+          "settings": {
+            "label": "Up to 50% Off",
+            "title": "Sale",
+            "link_label": "Shop Now"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
